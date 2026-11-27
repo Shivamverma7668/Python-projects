@@ -1,0 +1,178 @@
+# Student Placement Management System
+
+class Student:
+    def __init__(self, sid, name, course, cgpa):
+        self.sid = sid
+        self.name = name
+        self.course = course
+        self.cgpa = cgpa
+        self.placed_company = None
+
+    def display(self):
+        status = self.placed_company or "Not Placed"
+        print(f"{self.sid}\t{self.name}\t{self.course}\t{self.cgpa}\t{status}")
+
+
+class Company:
+    def __init__(self, cid, name, min_cgpa):
+        self.cid = cid
+        self.name = name
+        self.min_cgpa = min_cgpa
+
+    def display(self):
+        print(f"{self.cid}\t{self.name}\t{self.min_cgpa}")
+
+
+class Placement:
+    def __init__(self, student_name, company_name):
+        self.student_name = student_name
+        self.company_name = company_name
+
+    def display(self):
+        print(f"{self.student_name} placed in {self.company_name}")
+
+
+class PlacementSystem:
+    def __init__(self):
+        self.students = []
+        self.companies = []
+        self.placements = []
+
+    # Add Student
+    def add_student(self):
+        sid = int(input("Enter Student ID: "))
+        name = input("Enter Student Name: ")
+        course = input("Enter Course: ")
+        cgpa = float(input("Enter CGPA: "))
+
+        self.students.append(Student(sid, name, course, cgpa))
+        print("Student Added Successfully!")
+
+    # Add Company
+    def add_company(self):
+        cid = int(input("Enter Company ID: "))
+        name = input("Enter Company Name: ")
+        min_cgpa = float(input("Enter Minimum CGPA: "))
+
+        self.companies.append(Company(cid, name, min_cgpa))
+        print("Company Added Successfully!")
+
+    # Apply Placement
+    def apply_placement(self):
+        sid = int(input("Enter Student ID: "))
+        cname = input("Enter Company Name: ")
+
+        student = next(
+            (s for s in self.students if s.sid == sid), None
+        )
+
+        company = next(
+            (c for c in self.companies if c.name.lower() == cname.lower()), None
+        )
+
+        if student and company:
+            if student.cgpa >= company.min_cgpa:
+                print("Eligible for Placement!")
+            else:
+                print("Not Eligible for Placement!")
+        else:
+            print("Student or Company Not Found!")
+
+    # Select Student
+    def select_student(self):
+        sid = int(input("Enter Student ID: "))
+        cname = input("Enter Company Name: ")
+
+        student = next(
+            (s for s in self.students if s.sid == sid), None
+        )
+
+        company = next(
+            (c for c in self.companies if c.name.lower() == cname.lower()), None
+        )
+
+        if student and company:
+            if student.cgpa >= company.min_cgpa:
+                student.placed_company = company.name
+
+                self.placements.append(
+                    Placement(student.name, company.name)
+                )
+
+                print("Student Placed Successfully!")
+            else:
+                print("Student Not Eligible!")
+        else:
+            print("Record Not Found!")
+
+    # Display Students
+    def display_students(self):
+        print("\nID\tName\tCourse\tCGPA\tStatus")
+        print("------------------------------------------")
+
+        for s in self.students:
+            s.display()
+
+    # Display Companies
+    def display_companies(self):
+        print("\nCID\tName\tMinimum CGPA")
+        print("--------------------------------")
+
+        for c in self.companies:
+            c.display()
+
+    # Display Placements
+    def display_placements(self):
+        print("\n------ Placement Records ------")
+
+        if not self.placements:
+            print("No Placement Records Found!")
+        else:
+            for p in self.placements:
+                p.display()
+
+
+# Main Program
+ps = PlacementSystem()
+
+while True:
+
+    print("\n===== Student Placement Management System =====")
+    print("1. Add Student")
+    print("2. Add Company")
+    print("3. Apply Placement")
+    print("4. Select Student")
+    print("5. Display Students")
+    print("6. Display Companies")
+    print("7. Display Placements")
+    print("8. Exit")
+
+    choice = int(input("Enter Your Choice: "))
+
+    if choice == 1:
+        ps.add_student()
+
+    elif choice == 2:
+        ps.add_company()
+
+    elif choice == 3:
+        ps.apply_placement()
+
+    elif choice == 4:
+        ps.select_student()
+
+    elif choice == 5:
+        ps.display_students()
+
+    elif choice == 6:
+        ps.display_companies()
+
+    elif choice == 7:
+        ps.display_placements()
+
+    elif choice == 8:
+        print("Exiting...")
+        break
+
+    else:
+        print("Invalid Input!")
